@@ -49,7 +49,7 @@ def create_access_token(user_id: uuid.UUID) -> str:
 def get_current_user(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
-):
+) -> str:
     token = request.cookies.get("access_token")
 
     if not token:
@@ -66,7 +66,7 @@ def get_current_user(
         if payload.get("type") != "access":
             raise jwt.InvalidTokenError
 
-        user_id = uuid.UUID(payload.get("sub"))
+        user_id = payload.get("sub")
     except jwt.ExpiredSignatureError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has expired"
