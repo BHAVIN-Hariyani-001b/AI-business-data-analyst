@@ -25,3 +25,7 @@ class User(Base):
     forgot_password = relationship(
         "ForgotPassword", back_populates="user", cascade="all, delete-orphan"
     )
+
+    upload_file = relationship(
+        "UploadFile", back_populates="user", cascade="all, delete-orphan"
+    )

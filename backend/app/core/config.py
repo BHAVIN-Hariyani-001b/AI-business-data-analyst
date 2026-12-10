@@ -7,6 +7,11 @@ load_dotenv()
 
 
 class Settings(BaseSettings):
+    ##
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", case_sensitive=True, extra="ignore"
+    )
+
     # -- APP ---
     PROJECT_NAME: str = "AI Business Data Analyst"
     API_V1_STR: str = "/api/v1"
@@ -36,15 +41,30 @@ class Settings(BaseSettings):
     SMTP_USER: str = os.getenv("SMTP_USER")
     SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD")
     SMTP_PORT: str = os.getenv("SMTP_PORT", "587")
-    OTP_EXP : int = os.getenv("OTP_EXP")
-
+    OTP_EXP: int = os.getenv("OTP_EXP")
 
     ## OTP
-    OTP_MAX_ATTEMPTS : int = os.getenv("OTP_MAX_ATTEMPTS",3)
+    OTP_MAX_ATTEMPTS: int = os.getenv("OTP_MAX_ATTEMPTS", 3)
 
+    ## upload file
 
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", case_sensitive=True, extra="ignore"
-    )
+    ALLOWED_EXTENSIONS: str = os.getenv("ALLOWED_EXTENSIONS")
+    MAX_UPLOAD_SIZE_MB: int = os.getenv("MAX_UPLOAD_SIZE_MB")
+    UPLOAD_DIR: str = os.getenv("UPLOAD_DIR")
+
+    ## supabase
+    SUPABASE_URL: str = os.getenv("SUPABASE_URL")
+    SUPABASE_SERVICE_KEY: str = os.getenv("SUPABASE_SERVICE_KEY")
+    SUPABASE_BUCKET: str = os.getenv("SUPABASE_BUCKET")
+    SUPABASE_S3_REGION: str = os.getenv("SUPABASE_REGION")
+    SUPABASE_ACCESS: str = os.getenv("SUPABASE_ACCESS")
+    SUPABASE_SECRET:str = os.getenv("SUPABASE_SECRET")
+
+    @property
+    def allowed_extensions_set(self) -> set[str]:
+        return {
+            e.strip().lower() for e in self.ALLOWED_EXTENSIONS.split(",") if e.strip()
+        }
+
 
 settings = Settings()

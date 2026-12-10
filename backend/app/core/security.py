@@ -54,7 +54,7 @@ def get_current_user(
 
     if not token:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token is missing"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token is missing, Please login first"
         )
 
     try:
