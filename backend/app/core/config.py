@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     SUPABASE_ACCESS: str = os.getenv("SUPABASE_ACCESS")
     SUPABASE_SECRET:str = os.getenv("SUPABASE_SECRET")
 
+    ## clerk
+    ISSUER : str = os.getenv("CLERK_ISSUER")
+    FRONTEND : str = os.getenv("BACKEND_CORS_ORIGINS","http://localhost:5173")
+    CLERK_WEBHOOK_SECRET : str = os.getenv("CLERK_WEBHOOK_SECRET")
+
     @property
     def allowed_extensions_set(self) -> set[str]:
         return {

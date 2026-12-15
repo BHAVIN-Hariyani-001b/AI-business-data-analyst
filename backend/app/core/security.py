@@ -1,10 +1,6 @@
 ## this file write the jwt and password hashing functions
-
-import os
 from dotenv import load_dotenv
-from argon2 import PasswordHasher
 import jwt
-from datetime import datetime, timedelta, timezone
 from app.core.config import settings
 from typing import Annotated
 from fastapi import Depends
@@ -13,73 +9,65 @@ from sqlalchemy import select
 from app.models.user import User
 from sqlalchemy.orm import Session
 from fastapi import status, HTTPException, Request
-import uuid
+from sqlalchemy.exc import IntegrityError
 
 load_dotenv()
-ph = PasswordHasher()
 
+# this is use for clerk
 
-def hash_password(password: str) -> str:
-    return ph.hash(password)
+def get_or_create(db: Session, clerk_id: str, email: str | None = None) -> User:
+    query = select(User).where(User.clerk_user_id == clerk_id)
+    user = db.scalar(query)
+    if user:
+        return user
 
-
-def verify_password(password: str, hashed_password: str) -> bool:
+    user = User(
+        clerk_user_id=clerk_id,
+        email=email or f"{clerk_id}@placeholder.local",
+    )
+    db.add(user)
     try:
-        return ph.verify(hashed_password, password)
-    except Exception:
-        return False
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        print("get_or_create IntegrityError:", e.orig)  # temporary debug
+        user = db.scalar(query)
+        if user is None:
+            raise  # not a race: show the real error
+        return user
+
+    db.refresh(user)
+    return user
 
 
-def create_refresh_token(user_id: uuid.UUID) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(
-        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
-    )
-    payload = {"sub": str(user_id), "exp": expire, "type": "refresh"}
-    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+jwks = jwt.PyJWKClient(f"{settings.ISSUER}/.well-known/jwks.json")
 
 
-def create_access_token(user_id: uuid.UUID) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-    )
-    payload = {"sub": str(user_id), "exp": expire, "type": "access"}
-    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-
-
-def get_current_user(
-    request: Request,
-    db: Annotated[Session, Depends(get_db)],
-) -> str:
-    token = request.cookies.get("access_token")
-
+def current_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> User:
+    token = request.cookies.get("__session")
     if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token is missing, Please login first"
-        )
+        raise HTTPException(401, "Not signed in")
+
+    # CSRF protection: requests that change data must come from your frontend
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        if request.headers.get("origin") != settings.FRONTEND:
+            raise HTTPException(403, "Invalid origin")
 
     try:
-        payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        key = jwks.get_signing_key_from_jwt(token)
+        claims = jwt.decode(
+            token,
+            key.key,
+            algorithms=["RS256"],
+            issuer=settings.ISSUER,
+            options={"require": ["exp", "sub", "iss"]},
         )
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Invalid token")
+    if claims.get("azp") not in (None, settings.FRONTEND):
+        raise HTTPException(401, "Invalid origin")
 
-
-        if payload.get("type") != "access":
-            raise jwt.InvalidTokenError
-
-        user_id = payload.get("sub")
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has expired"
-        )
-    except (jwt.InvalidTokenError, KeyError, ValueError):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
-        )
-
-    user = db.scalar(select(User).where(User.id == user_id))
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
-        )
-
+    user = get_or_create(db, claims["sub"], claims.get("email"))
+    if user.deleted_at:
+        raise HTTPException(401, "Account deleted")
     return user

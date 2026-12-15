@@ -1,8 +1,8 @@
-"""upload file model
+"""new init
 
-Revision ID: a96e2ed0083a
-Revises: 697eb28c90c4
-Create Date: 2026-12-10 20:44:33.269063
+Revision ID: d752d4d6ccf6
+Revises: 
+Create Date: 2026-12-13 14:00:24.899889
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'a96e2ed0083a'
-down_revision: Union[str, Sequence[str], None] = '697eb28c90c4'
+revision: str = 'd752d4d6ccf6'
+down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

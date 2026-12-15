@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Boolean, DateTime, func, Uuid
 from uuid import uuid4
 from datetime import datetime
-
+from typing import Optional
 
 class User(Base):
     __tablename__ = "users"
@@ -11,19 +11,20 @@ class User(Base):
     id: Mapped[str] = mapped_column(
         String(36), primary_key=True, default=lambda: str(uuid4())
     )
-    username: Mapped[str] = mapped_column(String(50), nullable=False)
+    clerk_user_id: Mapped[str] = mapped_column(
+        String(255), unique=True, index=True, nullable=False
+    )
+    username: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     email: Mapped[str] = mapped_column(
         String(255), nullable=False, unique=True, index=True
     )
-    password: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(20), default="user", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     create_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
-
-    forgot_password = relationship(
-        "ForgotPassword", back_populates="user", cascade="all, delete-orphan"
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
     )
 
     upload_file = relationship(

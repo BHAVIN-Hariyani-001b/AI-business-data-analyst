@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, UploadFile, status
 from typing import Annotated
 from app.models.user import User
-from app.core.security import get_current_user, get_db
+from app.models.upload_file import UploadFile as fileupload
+from app.api.deps import get_db
+from app.core.security import current_user
 from app.services.upload.file_service import read_upload, save_file, create_file_record
 from sqlalchemy.orm import Session
 from pathlib import Path
@@ -15,13 +17,11 @@ router = APIRouter()
 async def upload_file(
     db: Annotated[Session, Depends(get_db)],
     file: UploadFile,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(current_user)],
 ):
     df, content, ext = await read_upload(file=file)
 
     stored_name = save_file(content=content, ext=ext,user_id=current_user.id)
-
-    print("user name is : ->>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",current_user)
 
     try:
         record = create_file_record(
@@ -33,8 +33,7 @@ async def upload_file(
             size_bytes=len(content),
             df=df,
         )
-    except Exception as e:
-        print("errror rrrrrrrrrr",str(e))
+    except Exception:
         (Path(settings.UPLOAD_DIR) / stored_name).unlink(
             missing_ok=True
         )  # no orphan file
@@ -53,13 +52,14 @@ async def upload_file(
 @router.get("/")
 def list_files(
     db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(current_user)],
 ):
     files = db.scalars(
-        select(UploadFile)
-        .where(UploadFile.user_id == current_user.id)
-        .order_by(UploadFile.created_at.desc())
+        select(fileupload)
+        .where(fileupload.user_id == current_user.id)
+        .order_by(fileupload.created_at.desc())
     ).all()
+
     return [
         {
             "id": f.id,
