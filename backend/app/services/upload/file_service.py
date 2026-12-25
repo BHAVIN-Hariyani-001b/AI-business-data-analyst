@@ -36,16 +36,28 @@ async def read_upload(file: UploadFile) -> Tuple[pd.DataFrame, bytes, str]:
             detail=f"File is too large. Maximum size is {settings.MAX_UPLOAD_SIZE_MB} MB.",
         )
 
+    df = read_file_content(content, ext)
+
+    return df, content, ext
+
+
+def read_file_content(content: bytes, ext: str) -> pd.DataFrame:
+    if ext not in settings.ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only .csv and .xlsx files are allowed.",
+        )
+
     try:
         if ext == ".csv":
             df = pd.read_csv(io.BytesIO(content))
         else:
             df = pd.read_excel(io.BytesIO(content), engine="openpyxl")
-    except Exception:
+    except Exception as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Could not read the file. Make sure it is a valid CSV or Excel file.",
-        )
+        ) from error
 
     if df.empty or len(df.columns) == 0:
         raise HTTPException(
@@ -53,7 +65,7 @@ async def read_upload(file: UploadFile) -> Tuple[pd.DataFrame, bytes, str]:
             detail="The file has no data.",
         )
 
-    return df, content, ext
+    return df
 
 
 def save_file(content: bytes, ext: str,user_id) -> str:

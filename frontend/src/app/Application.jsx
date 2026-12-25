@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/react";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { RouterProvider } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import { persistor, store } from "./store.js";
 import { ThemeProvider } from "./ThemeProvider.jsx";
 import { router } from "../router/Route.jsx";
@@ -43,6 +44,7 @@ function Application() {
               signUp: { start: { title: "Create your account" } },
             }}
           >
+            <Toaster position="top-right" toastOptions={{ duration: 5000 }} />
             <RouterProvider router={router} />
           </ClerkProvider>
         </ThemeProvider>

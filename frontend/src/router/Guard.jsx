@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@clerk/react";
+import toast from "react-hot-toast";
 import { UserProfileAPI } from "../middleware/auth/auth.js";
 import DataPilotLoader from "../components/common/DataPilotLoader.jsx";
 
@@ -17,7 +18,12 @@ export default function Guard({ type, children }) {
         const user = await UserProfileAPI();
         if (active) setResult({ userId, user });
       } catch {
-        if (active) setResult({ userId, error: true });
+        if (active) {
+          toast.error("Could not load your account.", {
+            id: "account-load-error",
+          });
+          setResult({ userId, error: true });
+        }
       }
     })();
 
@@ -36,7 +42,7 @@ export default function Guard({ type, children }) {
   if (result?.userId !== userId) {
     return <DataPilotLoader message="Loading your account" />;
   }
-  if (result.error) return <p>Could not load your account. Please refresh.</p>;
+  if (result.error) return <Navigate to="/" replace />;
 
   const { user } = result;
   if (type === "guest")

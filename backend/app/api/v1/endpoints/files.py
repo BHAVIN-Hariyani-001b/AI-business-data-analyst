@@ -1,10 +1,16 @@
-from fastapi import APIRouter, Depends, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from typing import Annotated
 from app.models.user import User
 from app.models.upload_file import UploadFile as fileupload
 from app.api.deps import get_db
 from app.core.security import current_user
-from app.services.upload.file_service import read_upload, save_file, create_file_record
+from app.services.upload.file_service import (
+    create_file_record,
+    read_file_content,
+    read_upload,
+    save_file,
+)
+from app.services.supabase import storage_service
 from sqlalchemy.orm import Session
 from pathlib import Path
 from app.core.config import settings
@@ -70,3 +76,41 @@ def list_files(
         }
         for f in files
     ]
+
+
+@router.get("/{file_id}/data")
+def read_file(
+    file_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(current_user)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+):
+    record = db.scalar(
+        select(fileupload).where(
+            fileupload.id == file_id,
+            fileupload.user_id == current_user.id,
+        )
+    )
+    if record is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found.",
+        )
+
+    content = storage_service.download_bytes(record.stored_name)
+    df = read_file_content(content, record.extension)
+
+    return {
+        "file_id": record.id,
+        "file_name": record.original_name,
+        "rows": len(df),
+        "columns": list(df.columns),
+        "skip": skip,
+        "limit": limit,
+        "preview": (
+            df.iloc[skip : skip + limit]
+            .fillna("")
+            .to_dict(orient="records")
+        ),
+    }

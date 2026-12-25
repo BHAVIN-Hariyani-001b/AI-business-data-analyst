@@ -66,7 +66,8 @@ export default function AuthPage({ mode }) {
               DataPilot BI
             </p>
             <h2 className="max-w-[12ch] font-display text-[clamp(2.4rem,4vw,3.4rem)] font-bold leading-[.98] tracking-[-.04em] text-slate-900">
-              A clearer view of <span className="text-indigo-600">what to do next.</span>
+              A clearer view of{" "}
+              <span className="text-indigo-600">what to do next.</span>
             </h2>
             <p className="mt-4 max-w-md text-base leading-7 text-slate-500">
               Sign in to the same workspace your team uses to turn scattered
@@ -75,29 +76,49 @@ export default function AuthPage({ mode }) {
             <ul className="mt-6 grid gap-3 p-0">
               <li className="grid grid-cols-[auto_1fr] items-start gap-3 rounded-2xl border border-white/90 bg-white/60 p-4 shadow-sm">
                 <span className="grid size-8 place-items-center rounded-[10px] bg-indigo-50 text-indigo-600">
-                  <PikaIcon aria-hidden="true" icon={GraphTrendLineUpwardIcon} size={16} />
+                  <PikaIcon
+                    aria-hidden="true"
+                    icon={GraphTrendLineUpwardIcon}
+                    size={16}
+                  />
                 </span>
                 <span className="text-sm text-slate-500">
-                  <strong className="block text-slate-900">Live business pulse</strong>
-                  <span className="mt-1 block text-xs leading-5">Revenue, customers, and movement in one place.</span>
+                  <strong className="block text-slate-900">
+                    Live business pulse
+                  </strong>
+                  <span className="mt-1 block text-xs leading-5">
+                    Revenue, customers, and movement in one place.
+                  </span>
                 </span>
               </li>
               <li className="grid grid-cols-[auto_1fr] items-start gap-3 rounded-2xl border border-white/90 bg-white/60 p-4 shadow-sm">
                 <span className="grid size-8 place-items-center rounded-[10px] bg-indigo-50 text-indigo-600">
-                  <PikaIcon aria-hidden="true" icon={SparkleAi01Icon} size={16} />
+                  <PikaIcon
+                    aria-hidden="true"
+                    icon={SparkleAi01Icon}
+                    size={16}
+                  />
                 </span>
                 <span className="text-sm text-slate-500">
-                  <strong className="block text-slate-900">Answers in plain language</strong>
-                  <span className="mt-1 block text-xs leading-5">Ask what changed, then see the next step.</span>
+                  <strong className="block text-slate-900">
+                    Answers in plain language
+                  </strong>
+                  <span className="mt-1 block text-xs leading-5">
+                    Ask what changed, then see the next step.
+                  </span>
                 </span>
               </li>
             </ul>
           </aside>
 
-          <section className="mx-auto w-full max-w-[440px] lg:ml-auto">
+          <section className="flex flex-col items-center justify-center w-full max-w-[440px] lg:ml-auto">
             <div className="mb-5 text-center">
-              <p className="mb-1 text-[11px] font-bold uppercase tracking-[.14em] text-indigo-600">{isRegister ? "Start with a clearer view" : "Welcome back"}</p>
-              <h1 className="font-display text-[clamp(1.8rem,3vw,2.15rem)] font-semibold tracking-[-.03em] text-slate-900">{isRegister ? "Create your account" : "Sign in to DataPilot"}</h1>
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-[.14em] text-indigo-600">
+                {isRegister ? "Start with a clearer view" : "Welcome back"}
+              </p>
+              <h1 className="font-display text-[clamp(1.8rem,3vw,2.15rem)] font-semibold tracking-[-.03em] text-slate-900">
+                {isRegister ? "Create your account" : "Sign in to DataPilot"}
+              </h1>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
                 {isRegister
                   ? "Set up your workspace and turn business data into confident decisions."
@@ -105,19 +126,21 @@ export default function AuthPage({ mode }) {
               </p>
             </div>
 
-            {isRegister ? (
-              <SignUp
-                path="/register"
-                signInUrl="/login"
-                appearance={appearance}
-              />
-            ) : (
-              <SignIn
-                path="/login"
-                signUpUrl="/register"
-                appearance={appearance}
-              />
-            )}
+            <div>
+              {isRegister ? (
+                <SignUp
+                  path="/register"
+                  signInUrl="/login"
+                  appearance={appearance}
+                />
+              ) : (
+                <SignIn
+                  path="/login"
+                  signUpUrl="/register"
+                  appearance={appearance}
+                />
+              )}
+            </div>
 
             <p className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
               <PikaIcon

@@ -1,9 +1,5 @@
-const Dashboard = () => {
-  return (
-    <div>
-      <h1 className="font-display text-3xl font-bold tracking-tight bg-pink-600 text-slate-900">Dashboard</h1>
-    </div>
-  )
-}
+import WorkspaceOverview from "../../pages/dashboard/WorkspaceOverview.jsx";
 
-export default Dashboard
+const Dashboard = () => <WorkspaceOverview />;
+
+export default Dashboard;
