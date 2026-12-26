@@ -12,6 +12,7 @@ import Users from "../pages/admin/Users.jsx";
 import AuthPage from "../pages/auth/AuthPage.jsx";
 import Guard from "./Guard.jsx";
 import UploadData from "../pages/dashboard/UploadData.jsx";
+import AllFiles from "../pages/dashboard/AllFiles.jsx";
 import DataCleaning from "../pages/dashboard/DataCleaning.jsx";
 import AIAnalyst from "../pages/dashboard/AIAnalyst.jsx";
 import SqlWorkbench from "../pages/dashboard/SqlWorkbench.jsx";
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
       { path: "/dashboard", element: <Dashboard /> },
       { path: "/profile", element: <Profile /> },
       { path: "/upload", element: <UploadData /> },
+      { path: "/files", element: <AllFiles /> },
       { path: "/cleaning", element: <DataCleaning /> },
       { path: "/ai-analyst", element: <AIAnalyst /> },
       { path: "/sql", element: <SqlWorkbench /> },
@@ -63,6 +65,7 @@ export const router = createBrowserRouter([
       { path: "profile", element: <Profile /> },
       { path: "users", element: <Users /> },
       { path: "upload", element: <UploadData /> },
+      { path: "files", element: <AllFiles /> },
       { path: "cleaning", element: <DataCleaning basePath="/admin" /> },
       { path: "ai-analyst", element: <AIAnalyst basePath="/admin" /> },
       { path: "sql", element: <SqlWorkbench basePath="/admin" /> },

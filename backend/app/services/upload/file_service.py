@@ -98,3 +98,12 @@ def create_file_record(
     db.commit()
     db.refresh(record)
     return record
+
+
+def file_remove(path : str) -> bool:
+    if not path:
+        return False
+    
+    storage_service.delete_file(path)
+
+    return True

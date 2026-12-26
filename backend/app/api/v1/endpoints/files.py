@@ -9,6 +9,7 @@ from app.services.upload.file_service import (
     read_file_content,
     read_upload,
     save_file,
+    file_remove,
 )
 from app.services.supabase import storage_service
 from sqlalchemy.orm import Session
@@ -27,7 +28,7 @@ async def upload_file(
 ):
     df, content, ext = await read_upload(file=file)
 
-    stored_name = save_file(content=content, ext=ext,user_id=current_user.id)
+    stored_name = save_file(content=content, ext=ext, user_id=current_user.id)
 
     try:
         record = create_file_record(
@@ -40,9 +41,7 @@ async def upload_file(
             df=df,
         )
     except Exception:
-        (Path(settings.UPLOAD_DIR) / stored_name).unlink(
-            missing_ok=True
-        )  # no orphan file
+        (Path(settings.UPLOAD_DIR) / stored_name).unlink(missing_ok=True)
         raise
 
     return {
@@ -60,11 +59,17 @@ def list_files(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(current_user)],
 ):
-    files = db.scalars(
-        select(fileupload)
-        .where(fileupload.user_id == current_user.id)
-        .order_by(fileupload.created_at.desc())
-    ).all()
+
+    if current_user.role == "admin":
+        files = db.scalars(
+            select(fileupload).order_by(fileupload.created_at.desc())
+        ).all()
+    else:
+        files = db.scalars(
+            select(fileupload)
+            .where(fileupload.user_id == current_user.id)
+            .order_by(fileupload.created_at.desc())
+        ).all()
 
     return [
         {
@@ -108,9 +113,34 @@ def read_file(
         "columns": list(df.columns),
         "skip": skip,
         "limit": limit,
-        "preview": (
-            df.iloc[skip : skip + limit]
-            .fillna("")
-            .to_dict(orient="records")
-        ),
+        "preview": (df.iloc[skip : skip + limit].fillna("").to_dict(orient="records")),
     }
+
+
+@router.delete("/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_file(
+    file_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(current_user)],
+):
+    record = db.scalar(
+        select(fileupload).where(
+            fileupload.id == file_id,
+            fileupload.user_id == current_user.id,
+        )
+    )
+
+    if record is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found.",
+        )
+
+    if not file_remove(record.stored_name):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not delete file.",
+        )
+
+    db.delete(record)
+    db.commit()

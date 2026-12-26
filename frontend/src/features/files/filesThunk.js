@@ -1,6 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
   ListFilesAPI,
+  RemoveFileAPI,
   ReadFileAPI,
   UploadFileAPI,
 } from "../../middleware/files/files.js";
@@ -43,5 +44,22 @@ export const fetchFilePreview = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(getErrorMessage(error, "Could not open this file."));
     }
+  },
+);
+
+export const removeUploadedFile = createAsyncThunk(
+  "files/remove",
+  async (fileId, { rejectWithValue }) => {
+    try {
+      return await RemoveFileAPI({ fileId });
+    } catch (error) {
+      return rejectWithValue(
+        getErrorMessage(error, "Could not delete this file."),
+      );
+    }
+  },
+  {
+    condition: (fileId, { getState }) =>
+      getState().filesSlice.deleteStatus[String(fileId)] !== "loading",
   },
 );

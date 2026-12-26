@@ -1,5 +1,6 @@
-import { ArrowRightIcon, GraphTrendLineUpwardIcon } from "@pikaicons/core-free";
+import { ArrowRightIcon } from "@pikaicons/core-free";
 import { PikaIcon } from "@pikaicons/react";
+import logo from "../../../assets/image/logo.png";
 
 export function Arrow() {
   return (
@@ -12,22 +13,19 @@ export function Arrow() {
   );
 }
 
-export function Brand({ url = "#top", logoClassName = "" }) {
+export function Brand({ url = "#top" }) {
   return (
     <a
       href={url}
       className="inline-flex items-center gap-2 font-display text-base font-bold tracking-tight text-[#0F172A] sm:gap-2.5 sm:text-xl"
       aria-label="DataPilot BI home"
     >
-      <span
-        className={`grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-500 text-white shadow-[0_6px_16px_rgba(79,70,229,0.22)] transition hover:-translate-y-0.5 hover:rotate-[-6deg] hover:shadow-[0_10px_24px_rgba(79,70,229,0.32)] sm:size-9 ${logoClassName}`}
-      >
-        <PikaIcon
-          aria-hidden="true"
-          icon={GraphTrendLineUpwardIcon}
-          size={22}
-        />
-      </span>
+      <img
+        alt=""
+        aria-hidden="true"
+        className="size-8 shrink-0 object-contain transition hover:-translate-y-0.5 sm:size-9"
+        src={logo}
+      />
       DataPilot <span className="text-[#4F46E5]">BI</span>
     </a>
   );

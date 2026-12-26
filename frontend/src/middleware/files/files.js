@@ -19,3 +19,8 @@ export const ReadFileAPI = async ({ fileId, skip = 0, limit = 100 }) => {
   });
   return response.data;
 };
+
+export const RemoveFileAPI = async ({ fileId }) => {
+  await api.delete(`/file/${fileId}`);
+  return fileId;
+};

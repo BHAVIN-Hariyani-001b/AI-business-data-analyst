@@ -1,6 +1,7 @@
 import {
   CodeIcon,
   EraserLineIcon,
+  File02Icon,
   GraphBarLineIcon,
   GridDashboard02Icon,
   SparkleAi01Icon,
@@ -26,6 +27,7 @@ export const getDashboardNavigation = (isAdmin) => {
       label: "Data tools",
       items: [
         { label: "Upload data", to: `${basePath}/upload`, icon: UploadUpIcon },
+        { label: "All files", to: `${basePath}/files`, icon: File02Icon },
         { label: "Clean & explore", to: `${basePath}/cleaning`, icon: EraserLineIcon },
         { label: "AI analyst", to: `${basePath}/ai-analyst`, icon: SparkleAi01Icon },
         { label: "Natural language SQL", to: `${basePath}/sql`, icon: CodeIcon },
@@ -48,6 +50,7 @@ export const getDashboardNavigation = (isAdmin) => {
 export const getPageTitle = (pathname) => {
   if (pathname.endsWith("/users")) return "Users";
   if (pathname.endsWith("/upload")) return "Upload data";
+  if (pathname.endsWith("/files")) return "All files";
   if (pathname.endsWith("/cleaning")) return "Clean & explore";
   if (pathname.endsWith("/ai-analyst")) return "AI analyst";
   if (pathname.endsWith("/sql")) return "Natural language SQL";

@@ -9,10 +9,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-slate-50/90 backdrop-blur-[16px] backdrop-saturate-[140%]">
       <div className="mx-auto flex min-h-[72px] w-[calc(100%-2rem)] max-w-[1120px] items-center justify-between gap-4 sm:w-[calc(100%-clamp(2rem,8vw,5rem))]">
-        <Brand
-          url="/"
-          logoClassName="bg-[linear-gradient(135deg,#4f46e5,#6366f1)] text-white shadow-[0_6px_16px_rgba(79,70,229,0.22)]"
-        />
+        <Brand url="/" />
 
         <Show when="signed-in">
           <UserButton />

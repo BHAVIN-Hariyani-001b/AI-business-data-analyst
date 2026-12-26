@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchFilePreview,
   fetchUploadedFiles,
+  removeUploadedFile,
   uploadFile,
 } from "./filesThunk.js";
 
@@ -12,6 +13,7 @@ const initialState = {
   activePreviewId: null,
   listStatus: "idle",
   uploadStatus: "idle",
+  deleteStatus: {},
   listError: null,
   uploadError: null,
   previewErrors: {},
@@ -58,6 +60,25 @@ const filesSlice = createSlice({
       .addCase(uploadFile.rejected, (state, action) => {
         state.uploadStatus = "failed";
         state.uploadError = action.payload || action.error.message;
+      });
+    builder
+      .addCase(removeUploadedFile.pending, (state, action) => {
+        state.deleteStatus[String(action.meta.arg)] = "loading";
+      })
+      .addCase(removeUploadedFile.fulfilled, (state, action) => {
+        const fileId = String(action.payload);
+        state.files = state.files.filter((file) => String(file.id) !== fileId);
+        delete state.deleteStatus[fileId];
+        delete state.previews[fileId];
+        delete state.previewStatus[fileId];
+        delete state.previewErrors[fileId];
+        if (String(state.activePreviewId) === fileId) {
+          state.activePreviewId = null;
+        }
+      })
+      .addCase(removeUploadedFile.rejected, (state, action) => {
+        if (action.meta.condition) return;
+        state.deleteStatus[String(action.meta.arg)] = "failed";
       });
     builder
       .addCase(fetchFilePreview.pending, (state, action) => {

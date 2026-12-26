@@ -1,5 +1,4 @@
-import { DatabaseIcon, GraphTrendLineUpwardIcon } from "@pikaicons/core-free";
-import { PikaIcon } from "@pikaicons/react";
+import logo from "../../assets/image/logo.png";
 
 function DataPilotLoader({ message = "Preparing your workspace" }) {
   return (
@@ -13,12 +12,7 @@ function DataPilotLoader({ message = "Preparing your workspace" }) {
         className="flex min-w-[260px] items-center gap-3.5 rounded-[18px] border border-slate-200 bg-white/90 px-5 py-[18px] shadow-[0_16px_42px_rgba(15,23,42,0.08)]"
         aria-hidden="true"
       >
-        <div className="relative grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-indigo-50 text-indigo-600">
-          <PikaIcon icon={DatabaseIcon} size={25} />
-          <span className="absolute -bottom-1 -right-1 grid size-[22px] place-items-center rounded-full border-2 border-white bg-emerald-500 text-white">
-            <PikaIcon icon={GraphTrendLineUpwardIcon} size={16} />
-          </span>
-        </div>
+        <img alt="" className="size-[46px] shrink-0 object-contain" src={logo} />
         <div className="grid gap-1 whitespace-nowrap">
           <strong className="text-[13px] tracking-[-.02em]">DataPilot <span className="text-indigo-600">BI</span></strong>
           <small className="text-[11px] text-slate-500">{message}</small>

@@ -1,14 +1,14 @@
-import { memo, useCallback, useState } from "react";
+import { memo } from "react";
 import { NavLink } from "react-router-dom";
 import { UserButton, useUser } from "@clerk/react";
 import {
   DatabaseIcon,
-  GraphTrendLineUpwardIcon,
   MultipleCrossCancelCircleIcon,
   SidebarMenuIcon,
 } from "@pikaicons/core-free";
 import { PikaIcon } from "@pikaicons/react";
 import { getDashboardNavigation } from "./navigation.js";
+import logo from "../../assets/image/logo.png";
 
 const DashboardSidebar = memo(function DashboardSidebar({
   isAdmin,
@@ -19,14 +19,7 @@ const DashboardSidebar = memo(function DashboardSidebar({
 }) {
   const navigation = getDashboardNavigation(isAdmin);
   const { user } = useUser();
-  const [isHovered, setIsHovered] = useState(false);
-  const isCompact = isCollapsed && !isHovered;
-  const handleMouseEnter = useCallback(() => {
-    if (window.matchMedia("(min-width: 1024px)").matches && isCollapsed) {
-      setIsHovered(true);
-    }
-  }, [isCollapsed]);
-  const handleMouseLeave = useCallback(() => setIsHovered(false), []);
+  const isCompact = isCollapsed;
 
   return (
     <>
@@ -40,11 +33,9 @@ const DashboardSidebar = memo(function DashboardSidebar({
       )}
       <aside
         aria-label="Main navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200 bg-white shadow-[12px_0_40px_rgba(15,23,42,0.06)] transition-[width,transform] duration-300 ease-out lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 lg:shadow-none ${
+        className={`group/sidebar fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200 bg-white shadow-[12px_0_40px_rgba(15,23,42,0.06)] transition-[width,transform] duration-300 ease-out lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 lg:shadow-none ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${isCompact ? "lg:w-[72px]" : "lg:w-[280px]"}`}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
       >
         <div
           className={`flex shrink-0 items-center border-b border-slate-100 ${
@@ -53,60 +44,65 @@ const DashboardSidebar = memo(function DashboardSidebar({
               : "h-[72px] justify-between px-4"
           }`}
         >
-          <NavLink
-            aria-label="DataPilot home"
-            className={`group flex min-w-0 items-center gap-3 ${
-              isCompact ? "lg:gap-0" : ""
-            }`}
-            onClick={onClose}
-            to={isAdmin ? "/admin" : "/dashboard"}
+          <div
+            className={`relative flex min-w-0 items-center justify-center ${isCompact && 'w-full'}`}
           >
-            <span
-              className={`grid size-10 shrink-0 place-items-center rounded-[14px] bg-indigo-600 text-white shadow-[0_8px_18px_rgba(79,70,229,0.2)] transition-transform duration-200 group-hover:scale-105 ${
-                isCompact ? "lg:size-7 lg:rounded-[10px]" : ""
+            <NavLink
+              aria-label="DataPilot home"
+              className={`group flex min-w-0 items-center gap-3 ${
+                isCompact ? "lg:gap-0" : ""
               }`}
+              onClick={onClose}
+              to={isAdmin ? "/admin" : "/dashboard"}
             >
-              <PikaIcon
+              <img
+                alt=""
                 aria-hidden="true"
-                icon={GraphTrendLineUpwardIcon}
-                size={20}
+                className={`size-10 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 ${
+                  isCompact
+                    ? "lg:size-7 lg:group-hover/sidebar:opacity-0"
+                    : ""
+                }`}
+                src={logo}
               />
-            </span>
-            <span className={`min-w-0 ${isCompact ? "lg:hidden" : ""}`}>
-              <span className="block truncate font-display text-[16px] font-bold tracking-[-0.03em] text-slate-900">
-                DataPilot <span className="text-indigo-600">BI</span>
+              <span className={`min-w-0 ${isCompact ? "lg:hidden" : ""}`}>
+                <span className="block truncate font-display text-[16px] font-bold tracking-[-0.03em] text-slate-900">
+                  DataPilot <span className="text-indigo-600">BI</span>
+                </span>
+                <span className="mt-0.5 block truncate text-[10px] font-medium text-slate-400">
+                  {isAdmin ? "Admin workspace" : "Analytics workspace"}
+                </span>
               </span>
-              <span className="mt-0.5 block truncate text-[10px] font-medium text-slate-400">
-                {isAdmin ? "Admin workspace" : "Analytics workspace"}
-              </span>
-            </span>
-          </NavLink>
-          <button
-            aria-label={
-              isCompact
-                ? "Open sidebar"
-                : isCollapsed
-                  ? "Keep sidebar open"
-                  : "Collapse sidebar"
-            }
-            aria-controls="workspace-navigation"
-            aria-expanded={!isCompact}
-            aria-keyshortcuts="Control+B Meta+B"
-            className={`hidden size-8 shrink-0 place-items-center rounded-lg border border-transparent text-slate-500 transition-colors hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 hover:ring-2 hover:ring-blue-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:grid ${
-              isCompact ? "lg:size-7" : ""
-            }`}
-            onClick={onToggleCollapse}
-            title={
-              isCompact
-                ? "Open sidebar"
-                : isCollapsed
-                  ? "Keep sidebar open"
-                  : "Collapse sidebar (Ctrl+B)"
-            }
-            type="button"
-          >
-            <PikaIcon aria-hidden="true" icon={SidebarMenuIcon} size={18} />
-          </button>
+            </NavLink>
+            {isCompact && (
+              <button
+                aria-label="Open sidebar"
+                aria-controls="workspace-navigation"
+                aria-expanded={false}
+                aria-keyshortcuts="Control+B Meta+B"
+                className="pointer-events-none absolute inset-0 z-10 hidden place-items-center rounded-lg border border-transparent text-slate-500 opacity-0 transition-colors hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 hover:ring-2 hover:ring-blue-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 group-hover/sidebar:pointer-events-auto group-hover/sidebar:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 lg:grid"
+                onClick={onToggleCollapse}
+                title="Open sidebar"
+                type="button"
+              >
+                <PikaIcon aria-hidden="true" icon={SidebarMenuIcon} size={18} />
+              </button>
+            )}
+          </div>
+          {!isCompact && (
+            <button
+              aria-label="Collapse sidebar"
+              aria-controls="workspace-navigation"
+              aria-expanded={true}
+              aria-keyshortcuts="Control+B Meta+B"
+              className="hidden size-8 shrink-0 place-items-center rounded-lg border border-transparent text-slate-500 transition-colors hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 hover:ring-2 hover:ring-blue-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:grid"
+              onClick={onToggleCollapse}
+              title="Collapse sidebar (Ctrl+B)"
+              type="button"
+            >
+              <PikaIcon aria-hidden="true" icon={SidebarMenuIcon} size={18} />
+            </button>
+          )}
           <button
             aria-label="Close navigation"
             className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"

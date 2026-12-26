@@ -12,13 +12,9 @@ import {
 import { PikaIcon } from "@pikaicons/react";
 import { Button, CircularProgress } from "@mui/material";
 import toast from "react-hot-toast";
+import DatasetFilesSection from "../../components/dashboard/files/DatasetFilesSection.jsx";
 import PageHeading from "../../components/dashboard/PageHeading.jsx";
-import FilePreviewDialog from "../../components/dashboard/files/FilePreviewDialog.jsx";
-import UploadedFilesTable from "../../components/dashboard/files/UploadedFilesTable.jsx";
-import {
-  clearUploadError,
-  closeFilePreview,
-} from "../../features/files/filesSlice.js";
+import { clearUploadError } from "../../features/files/filesSlice.js";
 import {
   fetchFilePreview,
   fetchUploadedFiles,
@@ -32,15 +28,7 @@ const UploadData = memo(function UploadData() {
   const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
-  const {
-    files,
-    previews,
-    previewStatus,
-    activePreviewId,
-    listStatus,
-    uploadStatus,
-    listError,
-  } = useSelector((state) => state.filesSlice);
+  const { uploadStatus } = useSelector((state) => state.filesSlice);
 
   const loadFiles = useCallback(() => {
     dispatch(fetchUploadedFiles()).then((action) => {
@@ -119,36 +107,6 @@ const UploadData = memo(function UploadData() {
     }
   }, [dispatch, file, loadFiles, uploadStatus]);
 
-  const activePreview = activePreviewId ? previews[activePreviewId] : null;
-  const openFile = useCallback((fileId) => {
-    dispatch(fetchFilePreview({ fileId })).then((action) => {
-      if (fetchFilePreview.rejected.match(action)) {
-        toast.error(
-          action.payload || action.error.message || "Could not open this file.",
-          { id: `file-preview-${fileId}` },
-        );
-      }
-    });
-  }, [dispatch]);
-  const changePreviewPage = useCallback((page, limit) => {
-    if (!activePreviewId) return;
-    dispatch(
-      fetchFilePreview({
-        fileId: activePreviewId,
-        skip: page * limit,
-        limit,
-      }),
-    ).then((action) => {
-      if (fetchFilePreview.rejected.match(action)) {
-        toast.error(
-          action.payload ||
-            action.error.message ||
-            "Could not load this part of the file.",
-          { id: `file-preview-${activePreviewId}` },
-        );
-      }
-    });
-  }, [activePreviewId, dispatch]);
   const formattedSize = file
     ? file.size < 1024 * 1024
       ? `${Math.max(1, Math.round(file.size / 1024))} KB`
@@ -295,23 +253,11 @@ const UploadData = memo(function UploadData() {
         ))}
       </section>
 
-      <UploadedFilesTable
-        error={Boolean(listError)}
-        files={files}
-        isLoading={listStatus === "loading" || listStatus === "idle"}
-        onOpen={openFile}
+      <DatasetFilesSection
+        description="Showing your 5 most recently uploaded datasets."
+        fileLimit={5}
         onRetry={loadFiles}
-        previewStatus={previewStatus}
-      />
-      <FilePreviewDialog
-        file={activePreview}
-        isLoading={
-          activePreviewId
-            ? previewStatus[activePreviewId] === "loading"
-            : false
-        }
-        onPageChange={changePreviewPage}
-        onClose={() => dispatch(closeFilePreview())}
+        title="Recent datasets"
       />
     </>
   );
