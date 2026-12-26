@@ -2,6 +2,7 @@ from fastapi import APIRouter,Depends
 from app.api.v1.endpoints import files
 from app.api.v1.endpoints import clerk
 from app.api.v1.endpoints import user
+from app.core.security import require_role
 
 api_router = APIRouter()
 

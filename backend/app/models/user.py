@@ -1,7 +1,7 @@
 from app.db.base import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Boolean, DateTime, func, Uuid
-from uuid import uuid4
+from uuid6 import UUID,uuid7
 from datetime import datetime
 from typing import Optional
 
@@ -9,7 +9,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(
-        String(36), primary_key=True, default=lambda: str(uuid4())
+        String(36), primary_key=True, default=lambda: str(uuid7())
     )
     clerk_user_id: Mapped[str] = mapped_column(
         String(255), unique=True, index=True, nullable=False

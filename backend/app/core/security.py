@@ -48,10 +48,10 @@ def current_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> U
     if not token:
         raise HTTPException(401, "Not signed in")
 
-    # CSRF protection: requests that change data must come from your frontend
-    if request.method not in ("GET", "HEAD", "OPTIONS"):
-        if request.headers.get("origin") != settings.FRONTEND:
-            raise HTTPException(403, "Invalid origin")
+    # # CSRF protection: requests that change data must come from your frontend
+    # if request.method not in ("GET", "HEAD", "OPTIONS"):
+    #     if request.headers.get("origin") != settings.FRONTEND:
+    #         raise HTTPException(403, "Invalid origin")
 
     try:
         key = jwks.get_signing_key_from_jwt(token)
@@ -71,3 +71,16 @@ def current_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> U
     if user.deleted_at:
         raise HTTPException(401, "Account deleted")
     return user
+
+
+def require_role(*roles: str):
+    print(roles)
+    def checker(user: Annotated[User, Depends(current_user)]):
+        if user.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have permission.",
+            )
+        return user
+
+    return checker

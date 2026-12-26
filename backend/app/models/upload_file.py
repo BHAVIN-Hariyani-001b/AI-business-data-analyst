@@ -1,5 +1,5 @@
 from datetime import datetime
-from uuid import uuid4
+from uuid6 import uuid7
 from app.db.base import Base
 
 from sqlalchemy import String, DateTime, ForeignKey, Integer, func
@@ -10,7 +10,7 @@ class UploadFile(Base):
     __tablename__ = "uploaded_file"
 
     id: Mapped[str] = mapped_column(
-        String(36), primary_key=True, default=lambda: str(uuid4())
+        String(36), primary_key=True, default=lambda: str(uuid7())
     )
     user_id: Mapped[str] = mapped_column(
         String(36),

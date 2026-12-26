@@ -24,6 +24,7 @@ dependencies = [
     "boto3>=1.44.22",
     "websockets>=15.0.1",
     "svix>=2.11.2",
+    "uuid6>=2025.0.1",
 ]
 
 [tool.uv]

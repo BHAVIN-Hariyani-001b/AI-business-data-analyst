@@ -59,7 +59,7 @@ export default function AuthPage({ mode }) {
     <div className="min-h-screen bg-slate-50">
       <Header />
       <main className="relative isolate min-h-[calc(100vh-5rem)] overflow-hidden bg-gradient-to-br from-indigo-50 via-slate-50 to-teal-50 text-slate-700 font-body">
-        <div className="relative z-[1] mx-auto grid w-[calc(100%-clamp(2rem,8vw,5rem))] max-w-[1120px] items-center gap-10 py-10 lg:min-h-[calc(100vh-8rem)] lg:grid-cols-[1.05fr_.95fr] lg:py-6">
+        <div className="relative z-[1] mx-auto grid w-[calc(100%-clamp(2rem,8vw,5rem))] max-w-[1120px] items-center justify-center gap-10 py-10 lg:min-h-[calc(100vh-8rem)] lg:grid-cols-[1.05fr_.95fr] lg:py-6">
           <aside className="hidden lg:block">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-600/15 bg-white/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-indigo-600">
               <span className="size-[7px] rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.15)]" />
