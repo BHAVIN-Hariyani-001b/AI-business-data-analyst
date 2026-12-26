@@ -28,3 +28,27 @@ def all_user(
         for u in users
     ]
 
+
+@router.delete("/{user_id}",status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(
+    user_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(require_role("admin"))],
+):
+    users = db.scalar(select(User).where(User.id == user_id))
+
+    if not users:
+        raise HTTPException(
+            detail="User not found",
+            status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    if user_id == user.id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You can't delete yourself.")
+
+    try:
+        db.delete(users)
+        db.commit()
+    except SQLAlchemyError: 
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not delete user.")
