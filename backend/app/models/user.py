@@ -14,6 +14,7 @@ class User(Base):
     clerk_user_id: Mapped[str] = mapped_column(
         String(255), unique=True, index=True, nullable=False
     )
+    username: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     email: Mapped[str] = mapped_column(
         String(255), nullable=False, unique=True, index=True
     )

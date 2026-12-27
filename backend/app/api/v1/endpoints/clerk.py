@@ -26,6 +26,7 @@ async def clerk_webhook(request: Request, db: Annotated[Session, Depends(get_db)
 
     event = json.loads(payload)
     kind, data = event["type"], event["data"]
+    print(event)
 
     if kind in ("user.created", "user.updated"):
         email = next(

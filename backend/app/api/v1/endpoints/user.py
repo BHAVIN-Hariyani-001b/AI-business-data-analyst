@@ -7,6 +7,7 @@ from app.api.deps import get_db
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError,IntegrityError
 from app.schemas.users.userShemas import UserUpdate
+from app.services.clerk import clerk_user
 
 router = APIRouter()
 
@@ -49,11 +50,16 @@ def delete_user(
 
     try:
         db.delete(users)
+        db.flush()
+        clerk_user.delete_clerk_user(users)
         db.commit()
     except SQLAlchemyError: 
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not delete user.")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not delete user.")  
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Could not delete user from Clerk.")
 
+  
 
 @router.put("/{user_id}",status_code=status.HTTP_201_CREATED)
 def update_user(
@@ -71,18 +77,27 @@ def update_user(
         )
 
     data = body.model_dump(exclude_unset=True, exclude_none=True)
-    print(data)
-    
+
     if user_id == admin.id and data.get("role",admin.role) != admin.role:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You can't change your own role.")
 
-    for key, value in data.items():
+    # use this it is check which data are update in db by getattr
+    changes = {k: v for k, v in data.items() if getattr(users, k) != v}
+
+    ## setattr is use to update data assing value in main obj ref use
+    for key, value in changes.items():
         setattr(users, key, value)
 
     try:
+        db.flush()
+        clerk_user.update_clerk_user(users.clerk_user_id,data)    
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email or username already exists.")
+    except Exception as e:
+        db.rollback()
+        print(e)
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Could not update user.")
 
     return {"message": "User updated successfully"}
