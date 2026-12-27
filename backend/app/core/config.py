@@ -64,7 +64,8 @@ class Settings(BaseSettings):
     ISSUER : str = os.getenv("CLERK_ISSUER")
     FRONTEND : str = os.getenv("BACKEND_CORS_ORIGINS","http://localhost:5173")
     CLERK_WEBHOOK_SECRET : str = os.getenv("CLERK_WEBHOOK_SECRET")
-
+    CLERK_SECRET_KEY : str = os.getenv("CLERK_SECRET_KEY")
+    
     @property
     def allowed_extensions_set(self) -> set[str]:
         return {
