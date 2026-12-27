@@ -147,6 +147,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "alembic" },
     { name = "boto3" },
+    { name = "clerk-backend-api" },
     { name = "email-validator" },
     { name = "fastapi", extra = ["standard"] },
     { name = "fastapi-mail" },
@@ -171,6 +172,7 @@ dependencies = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.20.1" },
     { name = "boto3", specifier = ">=1.44.22" },
+    { name = "clerk-backend-api", specifier = ">=7.3.0" },
     { name = "email-validator", specifier = ">=2.4.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.0" },
     { name = "fastapi-mail", specifier = ">=1.6.8" },
@@ -423,6 +425,22 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a3/a5/cc188879ab8e8a36d295f888335f0a2875e39bcdacc6fe3207427c14036f/charset_normalizer-3.5.3-cp37-abi3-win_amd64.whl", hash = "sha256:a5a7e0326566759f9a7bc44f4b9a179cc40a297e09e759b0bc7c848c06347527", size = 200667, upload-time = "2026-11-23T02:46:27.221Z" },
     { url = "https://files.pythonhosted.org/packages/d5/a3/4a6047c40414f170ad09a6d44c1a0663914924619304817c2e33d19fae75/charset_normalizer-3.5.3-cp37-abi3-win_arm64.whl", hash = "sha256:e4f85c34f9be32ec5568a0668fb8bc029d3e729285fb8fccc38695e185379a9b", size = 290628, upload-time = "2026-11-23T02:46:29.06Z" },
     { url = "https://files.pythonhosted.org/packages/d2/0d/07ab8eb9b7015274353eac2add4067bde1ab1b51912bbae505392905eedd/charset_normalizer-3.5.3-py3-none-any.whl", hash = "sha256:96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132", size = 68878, upload-time = "2026-11-23T02:46:50.665Z" },
+]
+
+[[package]]
+name = "clerk-backend-api"
+version = "7.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "httpcore" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "pyjwt" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1f/fd/ef2a4b93e0a78cd53aed68c419b4a4a54c545e53e5bf29fa94bd2ae54c79/clerk_backend_api-7.3.0.tar.gz", hash = "sha256:b90a9fb0c746b9f08a8c5ef46716b739d3596b05d67ebc3068eaf45594de5fa3", size = 361436, upload-time = "2026-12-18T18:15:32.842Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/24/2243326a25dca3e26f261fb6a9328fbe22fd47306dd0fe053c05b8e53f2f/clerk_backend_api-7.3.0-py3-none-any.whl", hash = "sha256:0f7e5f4eb76529e68ac230e0ca4e4c8a1fe122a08a20dfdfdc736656556177ff", size = 747400, upload-time = "2026-12-18T18:15:31.399Z" },
 ]
 
 [[package]]
