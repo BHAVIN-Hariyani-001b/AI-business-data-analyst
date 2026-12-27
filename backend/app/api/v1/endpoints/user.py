@@ -5,7 +5,8 @@ from app.models.user import User
 from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError,IntegrityError
+from app.schemas.users.userShemas import UserUpdate
 
 router = APIRouter()
 
@@ -52,3 +53,36 @@ def delete_user(
     except SQLAlchemyError: 
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not delete user.")
+
+
+@router.put("/{user_id}",status_code=status.HTTP_201_CREATED)
+def update_user(
+    user_id: str,
+    body: UserUpdate,
+    db: Annotated[Session, Depends(get_db)],
+    admin: Annotated[User, Depends(require_role("admin"))],
+):  
+    users = db.scalar(select(User).where(User.id == user_id))  
+
+    if not users:
+        raise HTTPException(
+            detail="User Not Found",
+            status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    data = body.model_dump(exclude_unset=True, exclude_none=True)
+    print(data)
+    
+    if user_id == admin.id and data.get("role",admin.role) != admin.role:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You can't change your own role.")
+
+    for key, value in data.items():
+        setattr(users, key, value)
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email or username already exists.")
+
+    return {"message": "User updated successfully"}
