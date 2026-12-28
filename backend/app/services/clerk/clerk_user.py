@@ -2,6 +2,18 @@ from app.core.config import settings
 from clerk_backend_api import Clerk
 
 
+def fetch_clerk_users(clerk_user_ids: list[str]) -> dict:
+    result = {}
+
+    with Clerk(bearer_auth=settings.CLERK_SECRET_KEY) as clerk:
+        for i in range(0, len(clerk_user_ids), 100):
+            batch = clerk_user_ids[i:i + 100]
+            users = clerk.users.list(request={"user_id": batch, "limit": 100})
+            result.update({u.id: u for u in users})
+
+    return result
+
+
 def delete_clerk_user(users: dict):
     with Clerk(bearer_auth=settings.CLERK_SECRET_KEY) as clerk:
         clerk.users.delete(user_id=users.clerk_user_id)
@@ -10,7 +22,9 @@ def delete_clerk_user(users: dict):
 def update_clerk_user(clerk_id: str, data: dict):
     with Clerk(bearer_auth=settings.CLERK_SECRET_KEY) as clerk:
         if "username" in data:
+            print(data['username'])
             first, _, last = data["username"].partition(" ")
+            print(first,last)
             clerk.users.update(user_id=clerk_id, first_name=first, last_name=last)
 
         if "role" in data:
