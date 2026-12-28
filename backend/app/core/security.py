@@ -49,7 +49,7 @@ def current_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> U
     if not token:
         raise HTTPException(401, "Not signed in")
 
-    # # CSRF protection: requests that change data must come from your frontend
+    # CSRF protection: requests that change data must come from your frontend
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         if request.headers.get("origin") != settings.FRONTEND:
             raise HTTPException(403, "Invalid origin")
