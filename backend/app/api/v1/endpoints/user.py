@@ -12,23 +12,34 @@ from app.services.clerk import clerk_user
 router = APIRouter()
 
 
-@router.get("/all", status_code=status.HTTP_200_OK)
+@router.get("/all")
 def all_user(
     db: Annotated[Session, Depends(get_db)],
+    admin: Annotated[User, Depends(require_role("admin"))],
 ):
-
     users = db.scalars(select(User).order_by(User.create_at.desc())).all()
 
-    return [
-        {
+    try:
+        clerk_users = clerk_user.fetch_clerk_users(
+            [u.clerk_user_id for u in users if u.clerk_user_id]
+        )
+    except Exception:
+        clerk_users = {} 
+
+    result = []
+    for u in users:
+        c = clerk_users.get(u.clerk_user_id)
+        result.append({
             "id": u.id,
-            "name": u.username if u.username else None,
             "email": u.email,
             "role": u.role,
-            "created_at": str(u.create_at),
-        }
-        for u in users
-    ]
+            "first_name": c.first_name if c else None,
+            "last_name": c.last_name if c else None,
+            "image_url": c.image_url if c else None,
+            "created_at": u.create_at,
+        })
+
+    return result
 
 
 @router.delete("/{user_id}",status_code=status.HTTP_204_NO_CONTENT)
