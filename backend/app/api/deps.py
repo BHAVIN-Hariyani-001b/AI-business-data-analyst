@@ -1,11 +1,12 @@
 from app.db.session import SessionLocal
 
+
 def get_db() -> SessionLocal:
     db = SessionLocal()
     try:
         yield db
     except Exception:
         db.rollback()
-        raise 
+        raise
     finally:
         db.close()

@@ -1,7 +1,7 @@
 from app.db.base import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Boolean, DateTime, func, Uuid
-from uuid6 import UUID,uuid7
+from uuid6 import uuid7
 from datetime import datetime
 from typing import Optional
 
@@ -30,3 +30,5 @@ class User(Base):
     upload_file = relationship(
         "UploadFile", back_populates="user", cascade="all, delete-orphan"
     )
+    projects = relationship("Project",back_populates="user",cascade="all, delete-orphan")
+

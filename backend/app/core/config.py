@@ -1,7 +1,8 @@
 import os
+
 from dotenv import load_dotenv
-from sqlalchemy import URL
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 load_dotenv()
 
@@ -58,14 +59,14 @@ class Settings(BaseSettings):
     SUPABASE_BUCKET: str = os.getenv("SUPABASE_BUCKET")
     SUPABASE_S3_REGION: str = os.getenv("SUPABASE_REGION")
     SUPABASE_ACCESS: str = os.getenv("SUPABASE_ACCESS")
-    SUPABASE_SECRET:str = os.getenv("SUPABASE_SECRET")
+    SUPABASE_SECRET: str = os.getenv("SUPABASE_SECRET")
 
     ## clerk
-    ISSUER : str = os.getenv("CLERK_ISSUER")
-    FRONTEND : str = os.getenv("BACKEND_CORS_ORIGINS","http://localhost:5173")
-    CLERK_WEBHOOK_SECRET : str = os.getenv("CLERK_WEBHOOK_SECRET")
-    CLERK_SECRET_KEY : str = os.getenv("CLERK_SECRET_KEY")
-    
+    ISSUER: str = os.getenv("CLERK_ISSUER")
+    FRONTEND: str = os.getenv("BACKEND_CORS_ORIGINS", "http://localhost:5173")
+    CLERK_WEBHOOK_SECRET: str = os.getenv("CLERK_WEBHOOK_SECRET")
+    CLERK_SECRET_KEY: str = os.getenv("CLERK_SECRET_KEY")
+
     @property
     def allowed_extensions_set(self) -> set[str]:
         return {

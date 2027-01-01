@@ -1,14 +1,13 @@
 import io
 import uuid
 from pathlib import Path
-import pandas as pd
-from app.core.config import settings
 from typing import Tuple
 
+import pandas as pd
 from fastapi import HTTPException, UploadFile, status
-
-from pathlib import Path
 from sqlalchemy.orm import Session
+
+from app.core.config import settings
 from app.models.upload_file import UploadFile
 from app.services.supabase import storage_service
 
@@ -68,7 +67,7 @@ def read_file_content(content: bytes, ext: str) -> pd.DataFrame:
     return df
 
 
-def save_file(content: bytes, ext: str,user_id) -> str:
+def save_file(content: bytes, ext: str, user_id) -> str:
     stored_name = f"{user_id}/{uuid.uuid4()}{ext}"
     storage_service.upload_bytes(stored_name, content, ext)
     return stored_name
@@ -100,10 +99,10 @@ def create_file_record(
     return record
 
 
-def file_remove(path : str) -> bool:
+def file_remove(path: str) -> bool:
     if not path:
         return False
-    
+
     storage_service.delete_file(path)
 
     return True
