@@ -1,4 +1,3 @@
-from doctest import REPORT_UDIFF
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
