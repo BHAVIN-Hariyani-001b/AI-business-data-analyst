@@ -1,9 +1,12 @@
-from app.db.base import Base
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, DateTime, func, Uuid
-from uuid6 import uuid7
 from datetime import datetime
 from typing import Optional
+
+from sqlalchemy import Boolean, DateTime, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from uuid6 import uuid7
+
+from app.db.base import Base
+
 
 class User(Base):
     __tablename__ = "users"
@@ -30,5 +33,6 @@ class User(Base):
     upload_file = relationship(
         "UploadFile", back_populates="user", cascade="all, delete-orphan"
     )
-    projects = relationship("Project",back_populates="user",cascade="all, delete-orphan")
-
+    projects = relationship(
+        "Project", back_populates="user", cascade="all, delete-orphan"
+    )

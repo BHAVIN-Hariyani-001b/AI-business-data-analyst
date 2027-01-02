@@ -1,9 +1,10 @@
 from datetime import datetime
-from uuid6 import uuid7
-from app.db.base import Base
 
-from sqlalchemy import String, DateTime, ForeignKey, Integer, func
+from sqlalchemy import DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from uuid6 import uuid7
+
+from app.db.base import Base
 
 
 class UploadFile(Base):
