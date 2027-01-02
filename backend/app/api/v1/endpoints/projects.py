@@ -42,6 +42,19 @@ def project_create(
     current_user: Annotated[User, Depends(current_user)],
 ):
 
+    exists = db.scalar(
+        select(Project.id).where(
+            Project.user_id == current_user.id,
+            Project.project_name == project_body.project_name,
+        )
+    )
+
+    if exists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already have a project with this name.",
+        )
+
     project = Project(
         user_id=current_user.id,
         project_name=project_body.project_name,
