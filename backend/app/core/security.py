@@ -46,6 +46,7 @@ jwks = jwt.PyJWKClient(f"{settings.ISSUER}/.well-known/jwks.json")
 
 def current_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> User:
     token = request.cookies.get("__session")
+    print(token)
     if not token:
         raise HTTPException(401, "Not signed in")
 

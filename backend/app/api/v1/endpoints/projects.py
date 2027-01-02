@@ -76,7 +76,7 @@ def project_create(
     }
 
 
-@router.delete("/remove/{project_id}")
+@router.delete("/remove/{project_id}",status_code=status.HTTP_204_NO_CONTENT)
 def project_remove(
     project_id: str,
     db: Annotated[Session, Depends(get_db)],
@@ -84,9 +84,13 @@ def project_remove(
 ):
     pro = db.scalar(
         select(Project).where(
-            Project.id == project_id, Project.user_id == current_user.id
+            Project.id == str(project_id),
+            Project.user_id == str(current_user.id),
         )
     )
+
+    print(pro)
+    print(current_user.id)
 
     if not pro:
         raise HTTPException(
@@ -105,7 +109,7 @@ def project_remove(
         )
 
 
-@router.put("/{project_id}")
+@router.put("/{project_id}",status_code=status.HTTP_200_OK)
 def project_update(
     project_id: str,
     project_body: ProjectRequest,
