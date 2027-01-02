@@ -103,3 +103,56 @@ def project_remove(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Could not delete project.",
         )
+
+
+@router.put("/{project_id}")
+def project_update(
+    project_id: str,
+    project_body: ProjectRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(current_user)],
+):
+    pro = db.scalar(
+        select(Project).where(
+            Project.id == project_id, Project.user_id == current_user.id
+        )
+    )
+
+    if not pro:
+        raise HTTPException(
+            detail="Project Not Found!",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    exists = db.scalar(
+        select(Project.id).where(
+            Project.user_id == current_user.id,
+            Project.project_name == project_body.project_name,
+            Project.id != project_id,
+        )
+    )
+
+    if exists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already have a project with this name.",
+        )
+
+    pro.project_name = project_body.project_name
+    pro.description = project_body.project_desc
+
+    try:
+        db.commit()
+        db.refresh(pro)
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not update project.",
+        )
+
+    return {
+        "id": pro.id,
+        "project_name": pro.project_name,
+        "description": pro.description,
+    }
