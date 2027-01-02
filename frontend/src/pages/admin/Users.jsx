@@ -1,9 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { Button, TextField } from "@mui/material";
+import { TextField } from "@mui/material";
 import { useAuth } from "@clerk/react";
 import { RefreshIcon } from "@pikaicons/core-free";
 import { PikaIcon } from "@pikaicons/react";
 import toast from "react-hot-toast";
+import ActionButton from "../../components/common/ActionButton.jsx";
 import PageHeading from "../../components/dashboard/PageHeading.jsx";
 import AdminUsersTable from "../../components/admin/users/AdminUsersTable.jsx";
 import UserEditDialog from "../../components/admin/users/UserEditDialog.jsx";
@@ -116,16 +117,16 @@ const Users = memo(function Users() {
         eyebrow="Administration"
         title="Users"
         action={
-          <Button
+          <ActionButton
             disabled={isLoading}
             onClick={loadUsers}
-            startIcon={
-              <PikaIcon aria-hidden="true" icon={RefreshIcon} size={16} />
-            }
-            variant="outlined"
+            size="tall"
+            type="button"
+            variant="blue"
           >
+            <PikaIcon aria-hidden="true" icon={RefreshIcon} size={16} />
             Refresh
-          </Button>
+          </ActionButton>
         }
       />
 

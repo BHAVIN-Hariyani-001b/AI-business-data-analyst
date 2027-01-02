@@ -1,11 +1,22 @@
 import { memo, useCallback, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Outlet, useLocation, useNavigation } from "react-router-dom";
+import toast from "react-hot-toast";
+import DeleteConfirmationDialog from "../common/DeleteConfirmationDialog.jsx";
 import DashboardHeader from "./DashboardHeader.jsx";
 import DashboardSidebar from "./DashboardSidebar.jsx";
 import PageLoadingIndicator from "./PageLoadingIndicator.jsx";
+import ProjectFormDialog from "./projects/ProjectFormDialog.jsx";
+import { removeProject, fetchProjects } from "../../features/projects/projectsThunk.js";
+import { getErrorMessage } from "../../utils/getErrorMessage.js";
 
 const WorkspaceLayout = memo(function WorkspaceLayout({ isAdmin = false }) {
+  const dispatch = useDispatch();
+  const deleteStatus = useSelector((state) => state.projectsSlice.deleteStatus);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const [deletingProject, setDeletingProject] = useState(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -20,6 +31,36 @@ const WorkspaceLayout = memo(function WorkspaceLayout({ isAdmin = false }) {
   const { pathname } = useLocation();
   const navigation = useNavigation();
   const isNavigating = navigation.state !== "idle";
+
+  useEffect(() => {
+    if (!isAdmin) dispatch(fetchProjects());
+  }, [dispatch, isAdmin]);
+
+  const openCreateProject = useCallback(() => {
+    setEditingProject(null);
+    setIsProjectDialogOpen(true);
+  }, []);
+
+  const openEditProject = useCallback((project) => {
+    setEditingProject(project);
+    setIsProjectDialogOpen(true);
+  }, []);
+
+  const closeProjectDialog = useCallback(() => {
+    setIsProjectDialogOpen(false);
+    setEditingProject(null);
+  }, []);
+
+  const confirmDeleteProject = useCallback(async () => {
+    if (!deletingProject) return;
+    try {
+      await dispatch(removeProject(deletingProject.id)).unwrap();
+      toast.success("Project deleted.");
+      setDeletingProject(null);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not delete project."));
+    }
+  }, [deletingProject, dispatch]);
 
   useEffect(() => {
     window.localStorage.setItem(
@@ -55,12 +96,16 @@ const WorkspaceLayout = memo(function WorkspaceLayout({ isAdmin = false }) {
         isAdmin={isAdmin}
         isCollapsed={sidebarCollapsed}
         isOpen={sidebarOpen}
+        onCreateProject={openCreateProject}
+        onDeleteProject={setDeletingProject}
+        onEditProject={openEditProject}
         onClose={closeSidebar}
         onToggleCollapse={toggleSidebar}
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <DashboardHeader
           isAdmin={isAdmin}
+          onCreateProject={openCreateProject}
           onMenuClick={openSidebar}
         />
         <main
@@ -73,6 +118,27 @@ const WorkspaceLayout = memo(function WorkspaceLayout({ isAdmin = false }) {
           </div>
         </main>
       </div>
+      {!isAdmin && isProjectDialogOpen && (
+        <ProjectFormDialog
+          onClose={closeProjectDialog}
+          project={editingProject}
+        />
+      )}
+      {!isAdmin && (
+        <DeleteConfirmationDialog
+          intro="Delete project"
+          isDeleting={
+            deletingProject
+              ? deleteStatus[String(deletingProject.id)] === "loading"
+              : false
+          }
+          itemName={deletingProject?.project_name || ""}
+          onClose={() => setDeletingProject(null)}
+          onConfirm={confirmDeleteProject}
+          open={Boolean(deletingProject)}
+          title="Delete project?"
+        />
+      )}
     </div>
   );
 });

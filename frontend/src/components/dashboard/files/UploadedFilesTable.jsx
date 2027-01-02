@@ -1,7 +1,5 @@
 import { memo, useState } from "react";
 import {
-  Button,
-  CircularProgress,
   Table,
   TableBody,
   TableCell,
@@ -11,6 +9,7 @@ import {
 } from "@mui/material";
 import { DeleteDustbin01Icon, File02Icon } from "@pikaicons/core-free";
 import { PikaIcon } from "@pikaicons/react";
+import ActionButton from "../../common/ActionButton.jsx";
 import TableSkeleton from "../../common/TableSkeleton.jsx";
 import DeleteConfirmationDialog from "../../common/DeleteConfirmationDialog.jsx";
 
@@ -72,13 +71,14 @@ const UploadedFilesTable = memo(function UploadedFilesTable({
           <p className="text-sm font-medium text-slate-700">
             Files could not be loaded
           </p>
-          <button
-            className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-indigo-600 transition hover:border-indigo-200 hover:bg-indigo-50"
+          <ActionButton
+            className="rounded-xl font-semibold text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50"
+            size="compact"
             onClick={onRetry}
             type="button"
           >
             Retry
-          </button>
+          </ActionButton>
         </div>
       ) : isLoading ? (
         <div className="overflow-x-auto">
@@ -133,40 +133,45 @@ const UploadedFilesTable = memo(function UploadedFilesTable({
                       {formatDate(file.uploaded_at)}
                     </TableCell>
                     <TableCell>
-                      <Button
+                      <ActionButton
                         aria-label={`Open ${file.file_name} preview`}
                         disabled={isOpening}
                         onClick={() => onOpen(file.id)}
-                        size="small"
-                        startIcon={isOpening ? <CircularProgress size={15} /> : (
+                        size="compact"
+                        type="button"
+                        variant="blue"
+                      >
+                        {isOpening ? (
+                          <span
+                            aria-label="Opening"
+                            className="size-3.5 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600"
+                            role="status"
+                          />
+                        ) : (
                           <PikaIcon
                             aria-hidden="true"
                             icon={File02Icon}
                             size={15}
                           />
                         )}
-                        variant="outlined"
-                      >
                         Open
-                      </Button>
+                      </ActionButton>
                     </TableCell>
                     <TableCell>
-                      <Button
+                      <ActionButton
                         aria-label={`Delete ${file.file_name}`}
-                        color="error"
                         onClick={() => setSelectedFile(file)}
-                        size="small"
-                        startIcon={
-                          <PikaIcon
-                            aria-hidden="true"
-                            icon={DeleteDustbin01Icon}
-                            size={15}
-                          />
-                        }
-                        variant="outlined"
+                        size="compact"
+                        type="button"
+                        variant="rose"
                       >
+                        <PikaIcon
+                          aria-hidden="true"
+                          icon={DeleteDustbin01Icon}
+                          size={15}
+                        />
                         Delete
-                      </Button>
+                      </ActionButton>
                     </TableCell>
                   </TableRow>
                 );

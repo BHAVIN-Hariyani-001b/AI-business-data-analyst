@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Avatar,
-  Button,
   Table,
   TableBody,
   TableCell,
@@ -13,6 +12,7 @@ import {
 import { DeleteDustbin01Icon } from "@pikaicons/core-free";
 import { PikaIcon } from "@pikaicons/react";
 import { FiEdit } from "react-icons/fi";
+import ActionButton from "../../common/ActionButton.jsx";
 import TableSkeleton from "../../common/TableSkeleton.jsx";
 import { formatDate, getUsername, PAGE_SIZE } from "./userUtils.js";
 
@@ -42,9 +42,13 @@ const AdminUsersTable = ({
         <p className="text-sm font-medium text-slate-700">
           Users could not be loaded
         </p>
-        <Button className="!mt-3" onClick={onRetry} variant="outlined">
+        <ActionButton
+          className="mt-3"
+          onClick={onRetry}
+          type="button"
+        >
           Try again
-        </Button>
+        </ActionButton>
       </div>
     );
   }
@@ -132,32 +136,31 @@ const AdminUsersTable = ({
                   </TableCell>
                   <TableCell className="!whitespace-nowrap">
                     <div className="flex gap-2">
-                      <Button
+                      <ActionButton
                         aria-label={`Edit ${username || user.email}`}
                         onClick={() => onEdit(user)}
-                        size="small"
-                        startIcon={<FiEdit aria-hidden="true" size={15} />}
-                        variant="outlined"
+                        size="compact"
+                        type="button"
+                        variant="blue"
                       >
+                        <FiEdit aria-hidden="true" size={15} />
                         Edit
-                      </Button>
-                      <Button
+                      </ActionButton>
+                      <ActionButton
                         aria-label={`Remove ${username || user.email}`}
-                        color="error"
                         disabled={isOwnAccount}
                         onClick={() => onRemove(user)}
-                        size="small"
-                        startIcon={
-                          <PikaIcon
-                            aria-hidden="true"
-                            icon={DeleteDustbin01Icon}
-                            size={15}
-                          />
-                        }
-                        variant="outlined"
+                        size="compact"
+                        type="button"
+                        variant="rose"
                       >
+                        <PikaIcon
+                          aria-hidden="true"
+                          icon={DeleteDustbin01Icon}
+                          size={15}
+                        />
                         Remove
-                      </Button>
+                      </ActionButton>
                     </div>
                   </TableCell>
                 </TableRow>

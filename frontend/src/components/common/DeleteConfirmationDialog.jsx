@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { CircularProgress } from "@mui/material";
+import ActionButton from "./ActionButton.jsx";
 
 const DeleteConfirmationDialog = ({
   confirmLabel = "Delete",
@@ -53,19 +54,18 @@ const DeleteConfirmationDialog = ({
           {suffix}
         </p>
         <div className="mt-6 flex justify-end gap-2">
-          <button
-            className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-50"
+          <ActionButton
             disabled={isDeleting}
             onClick={onClose}
             type="button"
           >
             Cancel
-          </button>
-          <button
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:pointer-events-none disabled:opacity-50"
+          </ActionButton>
+          <ActionButton
             disabled={isDeleting}
             onClick={onConfirm}
             type="button"
+            variant="destructive"
           >
             {isDeleting && (
               <CircularProgress
@@ -75,7 +75,7 @@ const DeleteConfirmationDialog = ({
               />
             )}
             {isDeleting ? confirmingLabel : confirmLabel}
-          </button>
+          </ActionButton>
         </div>
       </div>
     </dialog>

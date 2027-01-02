@@ -8,6 +8,7 @@ import {
 } from "@pikaicons/core-free";
 import { PikaIcon } from "@pikaicons/react";
 import { getDashboardNavigation } from "./navigation.js";
+import ProjectSidebarSection from "./projects/ProjectSidebarSection.jsx";
 import logo from "../../assets/image/logo.png";
 
 const DashboardSidebar = memo(function DashboardSidebar({
@@ -16,6 +17,9 @@ const DashboardSidebar = memo(function DashboardSidebar({
   isCollapsed,
   onClose,
   onToggleCollapse,
+  onCreateProject,
+  onEditProject,
+  onDeleteProject,
 }) {
   const navigation = getDashboardNavigation(isAdmin);
   const { user } = useUser();
@@ -163,6 +167,14 @@ const DashboardSidebar = memo(function DashboardSidebar({
               </div>
             </section>
           ))}
+          {!isAdmin && (
+            <ProjectSidebarSection
+              isCollapsed={isCompact}
+              onCreate={onCreateProject}
+              onDelete={onDeleteProject}
+              onEdit={onEditProject}
+            />
+          )}
           <section
             aria-label="Recent datasets"
             className={isCompact ? "lg:hidden" : ""}
