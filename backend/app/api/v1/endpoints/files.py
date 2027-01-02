@@ -1,22 +1,24 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
+from pathlib import Path
 from typing import Annotated
-from app.models.user import User
-from app.models.upload_file import UploadFile as fileupload
+
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
 from app.api.deps import get_db
+from app.core.config import settings
 from app.core.security import current_user
+from app.models.upload_file import UploadFile as fileupload
+from app.models.user import User
+from app.services.supabase import storage_service
 from app.services.upload.file_service import (
     create_file_record,
+    file_remove,
     read_file_content,
     read_upload,
     save_file,
-    file_remove,
 )
-from app.services.supabase import storage_service
-from sqlalchemy.orm import Session
-from pathlib import Path
-from app.core.config import settings
-from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
 
 router = APIRouter()
 
@@ -145,7 +147,9 @@ def remove_file(
     try:
         db.delete(record)
         db.commit()
-    except SQLAlchemyError: 
+    except SQLAlchemyError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not delete file.")
-
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not delete file.",
+        )

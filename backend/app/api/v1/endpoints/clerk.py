@@ -1,18 +1,20 @@
-import os
-from app.core.config import settings
-from fastapi import APIRouter, Request, Depends, HTTPException, status
-from typing import Annotated
 import json
-from app.api.deps import get_db
+import os
+from datetime import datetime, timezone
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from svix.webhooks import Webhook, WebhookVerificationError
-from app.core.security import get_or_create
-from datetime import datetime, timezone
+
+from app.api.deps import get_db
+from app.core.config import settings
+from app.core.security import current_user, get_or_create
 from app.models.user import User
-from app.core.security import current_user
-from sqlalchemy.exc import IntegrityError
 
 router = APIRouter()
+
 
 @router.post("/webhooks/clerk")
 async def clerk_webhook(request: Request, db: Annotated[Session, Depends(get_db)]):
@@ -52,7 +54,9 @@ async def clerk_webhook(request: Request, db: Annotated[Session, Depends(get_db)
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email conflict")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Email conflict"
+        )
 
     return {"ok": True}
 
