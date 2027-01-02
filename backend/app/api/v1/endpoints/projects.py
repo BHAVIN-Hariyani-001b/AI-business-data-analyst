@@ -1,3 +1,4 @@
+from doctest import REPORT_UDIFF
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -53,13 +54,39 @@ def project_create(
         db.refresh(project)
     except SQLAlchemyError:
         db.rollback()
-        raise HTTPException(
-            detail="Could not create project.",
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+        raise HTTPException(detail="Could not create project.", status_code=status.HTTP)
 
     return {
         "id": project.id,
         "project_name": project.project_name,
         "description": project.description,
     }
+
+
+@router.delete("/remove/{project_id}")
+def project_remove(
+    project_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(current_user)],
+):
+    pro = db.scalar(
+        select(Project).where(
+            Project.id == project_id, Project.user_id == current_user.id
+        )
+    )
+
+    if not pro:
+        raise HTTPException(
+            detail="Project Not Found!",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        db.delete(pro)
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not delete project.",
+        )
